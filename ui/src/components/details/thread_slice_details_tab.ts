@@ -33,6 +33,7 @@ import {
   sliceDistributionConfig,
 } from './slice_details';
 import {getSlice, type SliceDetails} from '../sql_utils/slice';
+import {CodeView} from '../../widgets/code_view';
 import {
   type BreakdownByThreadState,
   breakDownIntervalByThreadState,
@@ -59,6 +60,7 @@ import {
   titleWithHelp,
 } from '../distribution_panel';
 import type {Dataset} from '../../trace_processor/dataset';
+import {Card} from '../../widgets/card';
 
 interface ContextMenuItem {
   name: string;
@@ -293,10 +295,31 @@ export class ThreadSliceDetailsPanel implements TrackEventDetailsPanel {
           GridLayoutColumn,
           renderDetails(this.trace, slice, this.breakdownByThreadState),
           additionalLeft,
+          this.renderRhs(this.trace, slice, additionalRight),
         ),
-        this.renderRhs(this.trace, slice, additionalRight),
+        this.renderSource(slice),
       ),
     );
+  }
+
+  private renderSource(slice: SliceDetails): m.Children {
+    if (!exists(slice.sourcedetail) || !exists(slice.sourcedetail.code)) {
+      // return undefined;
+      return m(
+        Card,
+        {
+          interactive: false,
+          style: 'font-size: 15px; color: var(--pf-color-compact);',
+        },
+        'File Not Found.',
+      );
+    }
+    return m(CodeView, {
+      code: slice.sourcedetail.code,
+      language: 'cpp',
+      focusLine: slice.sourcedetail.focus_line,
+      showLineNumbers: true,
+    });
   }
 
   private renderRhs(

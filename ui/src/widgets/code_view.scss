@@ -1,0 +1,51 @@
+@import "../assets/theme";
+
+.pf-code-view {
+  //   background: #f0f4f4;
+  background: var(--pf-color-background);
+  //   color: #201f1f;
+  color: var(--pf-color-text);
+  font-family: var(--pf-font-monospace);
+  font-size: 10px;
+  overflow: auto;
+  max-height: 80vh;
+  border-radius: 4px;
+  border: 1px solid #333;
+  padding: 8px 0;
+}
+
+.pf-code-lines {
+  display: table;
+  width: 100%;
+}
+
+.pf-code-line {
+  display: table-row;
+  line-height: 1.5;
+}
+
+.pf-line-number {
+  display: table-cell;
+  text-align: right;
+  padding: 0 12px 0 8px;
+  color: #858585;
+  user-select: none;
+  min-width: 2.5em;
+  border-right: 1px solid #333;
+}
+
+.pf-line-content {
+  display: table-cell;
+  padding-left: 12px;
+  white-space: pre;
+}
+
+.pf-focused-line {
+  background: #7acae538;
+  outline: 1px solid #1e699b18;
+  outline-offset: -1px;
+}
+
+.pf-code-no-select .pf-line-number {
+  user-select: none;
+}

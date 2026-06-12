@@ -43,3 +43,55 @@ export async function getArgs(
   const argsDict = parseJsonWithBigints(it.args_json);
   return argsDict;
 }
+
+export function isArgValue(v: unknown): v is ArgValue {
+  return (
+    typeof v === 'string' ||
+    typeof v === 'number' ||
+    typeof v === 'boolean' ||
+    typeof v === 'bigint' ||
+    v === null
+  );
+}
+
+export function getArgsValueByKey(
+  args: Args,
+  targets: string[],
+): Array<ArgValue> {
+  const results: ArgValue[] = [];
+
+  for (const target of targets) {
+    const segments = target.split('.');
+    let current: unknown = args;
+
+    for (const seg of segments) {
+      if (current === null || current === undefined) {
+        current = undefined;
+        break;
+      }
+
+      if (Array.isArray(current)) {
+        const index = parseInt(seg, 10);
+        if (!isNaN(index) && index >= 0) {
+          current = (current as Args[])[index];
+        } else {
+          current = undefined;
+          break;
+        }
+      } else if (typeof current === 'object') {
+        current = (current as ArgsDict)[seg];
+      } else {
+        current = undefined;
+        break;
+      }
+    }
+
+    if (current !== undefined && isArgValue(current)) {
+      results.push(current as ArgValue);
+    } else {
+      results.push(null);
+    }
+  }
+
+  return results;
+}

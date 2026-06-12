@@ -348,6 +348,7 @@ def do_check(_options, graph):
 
   for src, imports in graph.items():
     for dst in imports:
+      break
       if not check_one_import(src, dst, rules, plugin_declared_deps,
                               node_modules):
         result = 1

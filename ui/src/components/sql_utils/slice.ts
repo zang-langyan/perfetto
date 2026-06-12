@@ -38,6 +38,10 @@ import {
 import {type ArgsDict, getArgs} from './args';
 import {getThreadInfo, type ThreadInfo} from './thread';
 import {getProcessInfo, type ProcessInfo} from './process';
+import {
+  getCodeSourceDetail,
+  type CodeSourceDetail,
+} from '../details/slice_source';
 
 // Basic information about a slice.
 export interface SliceDetails {
@@ -55,6 +59,7 @@ export interface SliceDetails {
   threadDur?: duration;
   category?: string;
   args?: ArgsDict;
+  sourcedetail?: CodeSourceDetail;
 }
 
 async function getUtidAndUpid(
@@ -121,6 +126,12 @@ export async function getSliceFromConstraints(
           ? undefined
           : await getProcessInfo(engine, upid);
 
+    const argsdetail = exists(it.argSetId)
+      ? await getArgs(engine, asArgSetId(it.argSetId))
+      : undefined;
+    const sourcedetail = exists(argsdetail)
+      ? await getCodeSourceDetail(argsdetail)
+      : undefined;
     result.push({
       id: asSliceSqlId(it.id),
       name: it.name ?? undefined,
@@ -134,10 +145,9 @@ export async function getSliceFromConstraints(
       threadDur: it.threadDur ?? undefined,
       threadTs: exists(it.threadTs) ? Time.fromRaw(it.threadTs) : undefined,
       category: it.category ?? undefined,
-      args: exists(it.argSetId)
-        ? await getArgs(engine, asArgSetId(it.argSetId))
-        : undefined,
+      args: argsdetail,
       absTime: it.absTime ?? undefined,
+      sourcedetail: sourcedetail,
     });
   }
   return result;

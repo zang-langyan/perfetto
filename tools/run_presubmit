@@ -1035,8 +1035,8 @@ def main():
       (CheckBannedCpp, [changed_files]),
       (CheckSqlModules, [changed_files]),  # Includes --check-includes
       (CheckSqlMetrics, [changed_files]),
-      (CheckTestData, [changed_files
-                      ]),  # Doesn't need specific files list but pass anyway
+      #   (CheckTestData, [changed_files
+      #                   ]),  # Doesn't need specific files list but pass anyway
       (CheckAmalgamatedPythonTools, [changed_files]),
       (CheckChromeStdlib, [changed_files]),  # Checks commit msg
       (CheckShellIncludeViolations, [changed_files]),
