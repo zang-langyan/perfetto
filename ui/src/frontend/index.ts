@@ -167,7 +167,7 @@ function setupContentSecurityPolicy() {
     'connect-src': [
       `'self'`,
       'ws://127.0.0.1:8037', // For the adb websocket server.
-      'http://127.0.0.1:27787', // For the ccviztracer server.
+      'http://127.0.0.1:*', // For the ccviztracer server (local trace & filesource).
       'https:', // Allow any HTTPS; service worker firewall adds granular filtering.
       'blob:',
       'data:',
@@ -343,6 +343,7 @@ function main() {
 
   cssLoadPromise.then(() => onCssLoaded(app));
 
+  autoLoadLocalTrace(app);
   (window as {} as IdleDetectorWindow).waitForPerfettoIdle = (ms?: number) => {
     return new IdleDetector().waitForPerfettoIdle(ms);
   };
@@ -352,6 +353,25 @@ function main() {
     onWindowLoaded();
   } else {
     window.addEventListener('load', () => onWindowLoaded());
+  }
+}
+
+async function autoLoadLocalTrace(app: AppImpl) {
+  if (app.trace) {
+    console.log('Already have a trace in the app');
+    return;
+  }
+  if (app.initialRouteArgs.mode === 'embedded') {
+    console.log('App is in the embedded mode');
+    return;
+  }
+
+  try {
+    await app.openTraceFromUrl(
+      `${window.location.origin}/ccviztracer/localtrace`,
+    );
+  } catch (e) {
+    console.warn('Auto Load local trace failed', e);
   }
 }
 

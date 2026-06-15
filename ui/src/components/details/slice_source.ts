@@ -25,10 +25,10 @@ export async function getFileSource(path: string): Promise<string | undefined> {
     console.log('path is unknown, skip get source...');
     return undefined;
   }
-  const localServer = 'http://127.0.0.1:27787';
+  // const localServer = 'http://127.0.0.1:27787';
   try {
     const response = await fetch(
-      `${localServer}/ccviztracer/getfilesource?path=${encodeURIComponent(path)}`,
+      `${window.location.origin}/ccviztracer/getfilesource?path=${encodeURIComponent(path)}`,
     );
     const data = await response.json();
     // console.log(data)
